@@ -8,7 +8,10 @@ except ImportError:
 from django.conf import settings
 from django.core.validators import validate_comma_separated_integer_list
 from django.utils import timezone
-from django.contrib.postgres.fields import ArrayField
+try:
+    from django.contrib.postgres.fields import ArrayField
+except ImportError:
+    ArrayField = None
 
 import random
 import re
@@ -126,7 +129,7 @@ class FieldTypeGuesser(object):
             return lambda x: _timezone_format(faker.date_time())
         if isinstance(field, DateField): return lambda x: faker.date()
         if isinstance(field, TimeField): return lambda x: faker.time()
-        if isinstance(field, ArrayField):
+        if ArrayField and isinstance(field, ArrayField):
             return lambda x: [self.guess_format(field.base_field)(1)]
 
         if isinstance(field, JSONField):
